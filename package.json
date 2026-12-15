@@ -1,0 +1,10 @@
+{
+  "name": "lab3-number-to-words",
+  "version": "1.0.0",
+  "description": "Преобразование целого числа в слова на русском языке",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Число прописью</title>
+</head>
+<body>
+  <h1>Преобразование числа в слова</h1>
+
+  <input id="number" type="text"
+         placeholder="Введите целое число">
+
+  <button onclick="convertNumber()">Преобразовать</button>
+
+  <h3 id="result"></h3>
+
+  <script>
+    async function convertNumber() {
+      const number = document.getElementById("number").value;
+      const result = document.getElementById("result");
+
+      try {
+        const response = await fetch("/api/number-to-words", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ number })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          result.textContent = "Ошибка: " + data.error;
+          return;
+        }
+
+        result.textContent = data.result;
+      } catch (error) {
+        result.textContent = "Не удалось связаться с сервером";
+      }
+    }
+  </script>
+</body>
+</html>

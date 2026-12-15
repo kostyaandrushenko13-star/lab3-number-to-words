@@ -1,0 +1,121 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Число прописью",
+    "version": "1.0.0",
+    "description": "Лабораторная работа №3, вариант №3. Сервер принимает строку со знаковым целым числом и возвращает его запись прописью на русском языке."
+  },
+  "servers": [
+    { "url": "http://localhost:3000", "description": "Локальный сервер" }
+  ],
+  "tags": [{ "name": "Преобразование" }, { "name": "Служебные" }],
+  "paths": {
+    "/api/number-to-words": {
+      "post": {
+        "tags": ["Преобразование"],
+        "summary": "Преобразовать число в слова",
+        "description": "Принимает JSON с полем number (строка: необязательный минус и от 1 до 18 цифр). Сервер выводит результат в консоль и возвращает его клиенту.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NumberRequest" },
+              "examples": {
+                "negative": { "summary": "Отрицательное число", "value": { "number": "-1211" } },
+                "zero": { "summary": "Ноль", "value": { "number": "0" } },
+                "million": { "summary": "Миллионы", "value": { "number": "2000000" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Число успешно преобразовано",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NumberResponse" },
+                "example": { "result": "минус одна тысяча двести одиннадцать" }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректные данные: не JSON, нет поля number, не строка, не целое число или больше 18 цифр",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "examples": {
+                  "format": { "summary": "Не целое число", "value": { "error": "Введите целое число" } },
+                  "length": { "summary": "Слишком длинное число", "value": { "error": "Число не должно превышать 18 цифр" } },
+                  "field": { "summary": "Нет строкового поля number", "value": { "error": "Передайте число в строковом поле number" } }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Тело запроса больше 10 000 символов",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Слишком большой запрос" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": ["Служебные"],
+        "summary": "Проверка работы сервера",
+        "responses": {
+          "200": {
+            "description": "Сервер работает",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "status": { "type": "string" } },
+                  "required": ["status"]
+                },
+                "example": { "status": "Сервер работает" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NumberRequest": {
+        "type": "object",
+        "required": ["number"],
+        "properties": {
+          "number": {
+            "type": "string",
+            "pattern": "^-?\\d+$",
+            "maxLength": 19,
+            "description": "Знаковое целое число в виде строки, не более 18 цифр",
+            "example": "-1211"
+          }
+        }
+      },
+      "NumberResponse": {
+        "type": "object",
+        "required": ["result"],
+        "properties": {
+          "result": {
+            "type": "string",
+            "description": "Число прописью",
+            "example": "минус одна тысяча двести одиннадцать"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": { "error": { "type": "string" } },
+        "required": ["error"]
+      }
+    }
+  }
+}
